@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- EDIT: replace [Name] with their name -->
+  <title>open letter]</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <style>
+    /* Colors: change these to restyle the whole page */
+    :root {
+      --night: #0e2a21;
+      --paper: #fffaf3;
+      --ink: #2f2420;
+      --envelope: #b3263a;
+      --flap: #8f1c2e;
+      --red: #b3263a;
+      --green: #1f6b4a;
+      --gold: #f3d98b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--night);
+      color: var(--ink);
+      font-family: Lora, Georgia, serif;
+    }
+
+    /* The envelope and the letter sit in the same spot; one replaces the other */
+    main {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+    }
+    .envelope, .letter { grid-area: 1 / 1; }
+
+    /* ---------- Envelope ---------- */
+    .envelope {
+      position: relative;
+      width: min(86vw, 340px);
+      aspect-ratio: 3 / 2;
+      background: var(--envelope);
+      border-radius: 4px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      perspective: 800px;
+    }
+    .flap {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 58%;
+      background: var(--flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform 0.6s ease;
+    }
+    .address {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 12%;
+      margin: 0;
+      text-align: center;
+      font-family: 'Pinyon Script', 'Snell Roundhand', bold;
+      font-size: 1.7rem;
+      color: var(--gold);
+    }
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 58%;
+      width: 58px;
+      height: 58px;
+      transform: translate(-50%, -50%);
+      border: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff0b8, #e0b84a 55%, #9a7418);
+      color: #7a1020;
+      font-size: 1.6rem;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+      transition: opacity 0.3s ease, scale 0.2s ease;
+    }
+    .seal:hover { scale: 1.08; }
+    .seal:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+    .hint {
+      position: absolute;
+      top: calc(100% + 1rem);
+      left: 0;
+      right: 0;
+      margin: 0;
+      text-align: center;
+      font-style: small-caps;
+      color: #f2e6d0;
+    }
+
+    /* ---------- Letter ---------- */
+    .letter {
+      width: min(100%, 34rem);
+      position: relative;
+      overflow: hidden;
+      padding: 3rem 2rem 2.25rem;
+      background: var(--paper);
+      border-radius: 2px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(24px);
+    }
+    .letter:focus { outline: none; }
+    /* Candy-cane stripe along the top of the paper */
+    .letter::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 10px;
+      background: repeating-linear-gradient(135deg, #f48fb1 0 12px, var(--paper) 12px 24px, #6ec6ff 24px 36px, var(--paper) 36px 48px, #8ee06b 48px 60px, var(--paper) 60px 72px);
+    }
+    .letter .merry {
+      font-family: 'Pinyon Script', 'Snell Roundhand', cursive;
+      font-size: 2.6rem;
+      line-height: 1.2;
+      color: var(--red);
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .letter p { margin: 0 0 1.1rem; }
+    .letter .date { text-align: right; font-style: small-caps; margin-bottom: 1.75rem; }
+    .letter .script {
+      font-family: 'Pinyon Script', 'Snell Roundhand', cursive;
+      font-size: 2rem;
+      line-height: 1.3;
+      margin-bottom: 1rem;
+    }
+    .letter .signoff { margin: 1.5rem 0 0; }
+    /* Row for your own pictures (see the comment in the letter) */
+    .letter .friends { display: flex; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; }
+    .letter .friends img { width: 30%; max-width: 120px; height: auto; }
+    /* Blank ruled lines; your paragraphs go inside .writing */
+    .letter .writing {
+      min-height: 16rem;
+      line-height: 2rem;
+      background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(2rem - 1px), rgba(179, 38, 58, 0.2) calc(2rem - 1px), rgba(179, 38, 58, 0.2) 2rem);
+    }
+    .letter .writing p { margin: 0 0 2rem; }
+    .letter .ps { margin-top: 1.5rem; font-style: small-caps; }
+
+    /* ---------- Opening moment ---------- */
+    .open .flap { transform: rotateX(180deg); }
+    .open .seal { opacity: 0; pointer-events: none; }
+    .open .envelope {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(30px);
+      transition: opacity 0.5s ease 0.6s, transform 0.5s ease 0.6s, visibility 0s linear 1.1s;
+    }
+    .open .letter {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity 0.9s ease 0.7s, transform 0.9s ease 0.7s, visibility 0s linear 0.7s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- Sealed envelope: click the seal to open -->
+    <section class="envelope" aria-label="Sealed envelope">
+      <div class="flap"></div>
+      <!-- EDIT: replace [Name] -->
+      <p class="address"></p>
+      <button class="seal" type="button" aria-label="Open the letter"></button>
+      <p class="hint">tap the seall hahahaha</p>
+    </section>
+
+    <!-- The letter: write your own words here -->
+    <article class="letter" tabindex="-1">
+      <!-- EDIT: the date -->
+      <p class="merry">Tangina mo lance</p>
+
+      <!-- ADD YOUR OWN PICTURES: save your image files in the same folder as this page, then remove the two comment markers around the block below. -->
+      <!--
+      <div class="friends">
+        <img src="picture1.png" alt="Describe picture 1">
+        <img src="picture2.png" alt="Describe picture 2">
+        <img src="picture3.png" alt="Describe picture 3">
+      </div>
+      -->
+
+      <!-- WRITE YOUR LETTER HERE: add each paragraph as <p>Your words</p> inside this div -->
+      <div class="writing"></div>
+    </article>
+  </main>
+
+  <script>
+    const seal = document.querySelector('.seal');
+    const letter = document.querySelector('.letter');
+
+    seal.addEventListener('click', () => {
+      document.body.classList.add('open');
+      // Move keyboard/screen-reader focus to the letter once it appears
+      setTimeout(() => letter.focus({ preventScroll: true }), 1000);
+    });
+  </script>
+</body>
+</html>
